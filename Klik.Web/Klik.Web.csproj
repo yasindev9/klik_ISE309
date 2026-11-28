@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Klik.Entities\Klik.Entities.csproj" />
+    <ProjectReference Include="..\Klik.DataAccess\Klik.DataAccess.csproj" />
+    <ProjectReference Include="..\Klik.Business\Klik.Business.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

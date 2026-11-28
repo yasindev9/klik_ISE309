@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Klik.Business/Klik.Business.csproj" />
+  <Project Path="Klik.DataAccess/Klik.DataAccess.csproj" />
+  <Project Path="Klik.Entities/Klik.Entities.csproj" />
+  <Project Path="Klik.Web/Klik.Web.csproj" />
+</Solution>
