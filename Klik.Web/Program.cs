@@ -1,3 +1,4 @@
+using Klik.Business;
 using Klik.DataAccess;
 using Klik.DataAccess.Context;
 using Klik.DataAccess.Seed;
@@ -10,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddDataAccess(builder.Configuration);
+builder.Services.AddBusiness();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = false;

@@ -1,0 +1,76 @@
+@model ClinicWorkingHoursPageViewModel
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-1">Çalışma Saatleri</h2>
+                <p class="text-muted mb-4">@Model.ClinicName</p>
+
+                <form asp-action="WorkingHours" asp-route-id="@Model.ClinicId" method="post">
+                    <input asp-for="ClinicId" type="hidden" />
+                    <input asp-for="ClinicName" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Gün</th>
+                                <th class="text-center">Kapalı</th>
+                                <th>Açılış</th>
+                                <th>Kapanış</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.Days.Count; i++)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @Model.Days[i].DayName
+                                        <input asp-for="Days[i].Id" type="hidden" />
+                                        <input asp-for="Days[i].DayOfWeek" type="hidden" />
+                                        <input asp-for="Days[i].DayName" type="hidden" />
+                                    </td>
+                                    <td class="text-center">
+                                        <input asp-for="Days[i].IsClosed" class="form-check-input day-closed-toggle" />
+                                    </td>
+                                    <td>
+                                        <input asp-for="Days[i].OpenTime" type="time" asp-format="{0:HH:mm}" class="form-control time-input" />
+                                    </td>
+                                    <td>
+                                        <input asp-for="Days[i].CloseTime" type="time" asp-format="{0:HH:mm}" class="form-control time-input" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary">Saatleri Kaydet</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Geri Dön</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function syncRowTimeInputs(checkbox) {
+            const row = checkbox.closest('tr');
+            const timeInputs = row.querySelectorAll('.time-input');
+            timeInputs.forEach(input => {
+                input.disabled = checkbox.checked;
+            });
+        }
+
+        document.querySelectorAll('.day-closed-toggle').forEach(checkbox => {
+            syncRowTimeInputs(checkbox);
+            checkbox.addEventListener('change', () => syncRowTimeInputs(checkbox));
+        });
+    </script>
+}
