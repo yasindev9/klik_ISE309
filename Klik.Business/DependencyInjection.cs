@@ -9,6 +9,12 @@ public static class DependencyInjection
     public static IServiceCollection AddBusiness(this IServiceCollection services)
     {
         services.AddScoped<IClinicService, ClinicService>();
+        services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
+        services.AddScoped<ISpecialtyService, SpecialtyService>();
+        services.AddScoped<IVetService, VetService>();
+        services.AddScoped<IPetService, PetService>();
+        services.AddScoped<IVaccinationService, VaccinationService>();
+        services.AddScoped<IAppointmentService, AppointmentService>();
 
         return services;
     }
