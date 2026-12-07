@@ -1,6 +1,7 @@
 using Klik.Entities.Constants;
 using Klik.Entities.DTOs;
 using Klik.Entities.Interfaces;
+using Klik.Web.Helpers;
 using Klik.Web.ViewModels.Clinics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -138,7 +139,7 @@ public class ClinicsController : Controller
             {
                 Id = h.Id,
                 DayOfWeek = h.DayOfWeek,
-                DayName = GetTurkishDayName(h.DayOfWeek),
+                DayName = DisplayHelper.GetTurkishDayName(h.DayOfWeek),
                 OpenTime = h.OpenTime,
                 CloseTime = h.CloseTime,
                 IsClosed = h.IsClosed
@@ -173,7 +174,7 @@ public class ClinicsController : Controller
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Çalışma saatleri kaydedilemedi.");
             foreach (var day in model.Days)
             {
-                day.DayName = GetTurkishDayName(day.DayOfWeek);
+                day.DayName = DisplayHelper.GetTurkishDayName(day.DayOfWeek);
             }
 
             return View(model);
@@ -191,17 +192,5 @@ public class ClinicsController : Controller
         Phone = model.Phone,
         Email = model.Email,
         IsActive = model.IsActive
-    };
-
-    private static string GetTurkishDayName(DayOfWeek day) => day switch
-    {
-        DayOfWeek.Monday => "Pazartesi",
-        DayOfWeek.Tuesday => "Salı",
-        DayOfWeek.Wednesday => "Çarşamba",
-        DayOfWeek.Thursday => "Perşembe",
-        DayOfWeek.Friday => "Cuma",
-        DayOfWeek.Saturday => "Cumartesi",
-        DayOfWeek.Sunday => "Pazar",
-        _ => day.ToString()
     };
 }
