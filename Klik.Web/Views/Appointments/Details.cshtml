@@ -1,0 +1,120 @@
+@model AppointmentDetailsViewModel
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var a = Model.Appointment;
+    var badge = DisplayHelper.GetAppointmentStatusBadge(a.Status);
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var isVet = User.IsInRole(AppRoles.Veterinarian);
+    var isMember = User.IsInRole(AppRoles.Member);
+    var canReview = isAdmin || isVet;
+    var canCancel = (isAdmin || isMember) && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Randevu #@a.Id</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Randevulara Dön</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMsg)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @errorMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">@a.ServiceName</h4>
+                    <span class="badge fs-6 @badge.BadgeClass">@badge.Label</span>
+                </div>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Tarih / Saat</dt>
+                    <dd class="col-sm-8">@a.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                    <dt class="col-sm-4">Klinik</dt>
+                    <dd class="col-sm-8">@a.ClinicName</dd>
+
+                    <dt class="col-sm-4">Veteriner Hekim</dt>
+                    <dd class="col-sm-8">@a.VeterinarianName</dd>
+
+                    <dt class="col-sm-4">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Pets" asp-action="Details" asp-route-id="@a.PetId">@a.PetName</a>
+                        <span class="text-muted">(@a.OwnerName)</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Süre / Ücret</dt>
+                    <dd class="col-sm-8">@a.DurationMinutes dk — @a.Price.ToString("N2") ₺</dd>
+
+                    <dt class="col-sm-4">Hayvan Sahibi Notu</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(a.OwnerNote) ? "-" : a.OwnerNote)</dd>
+
+                    <dt class="col-sm-4">Muayene Notu</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(a.ExaminationNote) ? "-" : a.ExaminationNote)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">İşlemler</h5>
+
+                @if (canReview && a.Status == AppointmentStatus.Pending)
+                {
+                    <div class="d-flex gap-2 mb-3">
+                        <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="flex-fill">
+                            <button type="submit" class="btn btn-success w-100">Onayla</button>
+                        </form>
+                        <form asp-action="Reject" asp-route-id="@a.Id" method="post" class="flex-fill"
+                              onsubmit="return confirm('Bu randevuyu reddetmek istiyor musunuz?');">
+                            <button type="submit" class="btn btn-danger w-100">Reddet</button>
+                        </form>
+                    </div>
+                }
+
+                @if (canReview && (a.Status == AppointmentStatus.Approved || a.Status == AppointmentStatus.Completed))
+                {
+                    <form asp-action="Complete" asp-route-id="@a.Id" method="post" class="mb-3">
+                        <div class="mb-2">
+                            <label asp-for="ExaminationNote" class="form-label fw-semibold"></label>
+                            <textarea name="examinationNote" class="form-control" rows="4" required>@Model.ExaminationNote</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            @(a.Status == AppointmentStatus.Completed ? "Muayene Notunu Güncelle" : "Muayeneyi Tamamla & Notu Kaydet")
+                        </button>
+                    </form>
+                    <hr />
+                }
+
+                @if (canReview)
+                {
+                    <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@a.PetId" class="btn btn-outline-success w-100 mb-2">
+                        + Bu Hayvana Aşı Kaydı Ekle
+                    </a>
+                }
+
+                @if (canCancel)
+                {
+                    <form asp-action="Cancel" asp-route-id="@a.Id" method="post"
+                          onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-outline-danger w-100">Randevuyu İptal Et</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

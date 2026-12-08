@@ -1,0 +1,87 @@
+@model PetDetailsViewModel
+@{
+    ViewData["Title"] = Model.Pet.Name;
+    var isAdminOrVet = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Veterinarian);
+    var isMemberOrAdmin = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Member);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Pet.Name</h2>
+    <div class="d-flex gap-2">
+        @if (isMemberOrAdmin)
+        {
+            <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-primary btn-sm">
+                Randevu Al
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            @if (!string.IsNullOrWhiteSpace(Model.Pet.PhotoPath))
+            {
+                <img src="@Model.Pet.PhotoPath" class="card-img-top" alt="@Model.Pet.Name" style="max-height: 260px; object-fit: cover;" />
+            }
+            <div class="card-body">
+                <p class="mb-2"><strong>Tür:</strong> @Model.Pet.Species</p>
+                <p class="mb-2"><strong>Irk:</strong> @Model.Pet.Breed</p>
+                <p class="mb-2"><strong>Doğum Tarihi:</strong> @Model.Pet.BirthDate.ToString("dd.MM.yyyy")</p>
+                <p class="mb-2"><strong>Kilo:</strong> @Model.Pet.WeightKg.ToString("0.##") kg</p>
+                <p class="mb-2"><strong>Sahibi:</strong> @Model.Pet.OwnerName (@Model.Pet.OwnerEmail)</p>
+                <p class="mb-0"><strong>Toplam Randevu:</strong> @Model.Pet.AppointmentCount</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">Aşı Geçmişi</h4>
+                    @if (isAdminOrVet)
+                    {
+                        <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-success btn-sm">
+                            + Aşı Kaydı Ekle
+                        </a>
+                    }
+                </div>
+
+                @if (!Model.Vaccinations.Any())
+                {
+                    <div class="alert alert-info mb-0">Bu evcil hayvan için henüz aşı kaydı bulunmuyor.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Aşı Adı</th>
+                                    <th>Yapıldığı Tarih</th>
+                                    <th>Sonraki Doz</th>
+                                    <th>Hekim</th>
+                                    <th>Not</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in Model.Vaccinations)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@v.VaccineName</td>
+                                        <td>@v.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                                        <td>@(v.NextDoseDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>@(v.VeterinarianName ?? "-")</td>
+                                        <td class="small text-muted">@(v.Notes ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

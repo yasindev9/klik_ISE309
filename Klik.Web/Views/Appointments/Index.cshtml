@@ -1,0 +1,77 @@
+@model List<AppointmentListDto>
+@{
+    ViewData["Title"] = "Randevular";
+    var canCreate = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Member);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Randevular</h2>
+    @if (canCreate)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] is string successMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMsg)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @errorMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Görüntülenecek randevu bulunmuyor.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle border">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    <th>Klinik</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th class="text-center">Süre</th>
+                    <th class="text-end">Ücret</th>
+                    <th class="text-center">Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var badge = DisplayHelper.GetAppointmentStatusBadge(item.Status);
+                    <tr>
+                        <td class="fw-semibold">@item.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @item.PetName
+                            <div class="small text-muted">@item.OwnerName</div>
+                        </td>
+                        <td>@item.ClinicName</td>
+                        <td>@item.ServiceName</td>
+                        <td>@item.VeterinarianName</td>
+                        <td class="text-center">@item.DurationMinutes dk</td>
+                        <td class="text-end">@item.Price.ToString("N2") ₺</td>
+                        <td class="text-center">
+                            <span class="badge @badge.BadgeClass">@badge.Label</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
