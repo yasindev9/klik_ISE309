@@ -1,5 +1,6 @@
 using Klik.Entities;
 using Klik.Entities.Constants;
+using Klik.Web.Services;
 using Klik.Web.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -11,13 +12,16 @@ public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly JwtTokenService _jwtTokenService;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        JwtTokenService jwtTokenService)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _jwtTokenService = jwtTokenService;
     }
 
     [HttpGet]
@@ -123,6 +127,28 @@ public class AccountController : Controller
     [AllowAnonymous]
     public IActionResult AccessDenied()
     {
+        return View();
+    }
+
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> McpToken()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var (token, expiresAtUtc) = _jwtTokenService.GenerateToken(user, roles);
+
+        ViewBag.Token = token;
+        ViewBag.ExpiresAt = expiresAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+        ViewBag.McpEndpoint = $"{Request.Scheme}://{Request.Host}/mcp";
+        ViewBag.UserEmail = user.Email;
+        ViewBag.Roles = string.Join(", ", roles);
+
         return View();
     }
 }
