@@ -401,8 +401,8 @@ Güvenlik gereği veritabanı bağlantı cümlesi ve JWT imza anahtarı repoda t
 
 ```powershell
 cd Klik.Web
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=KlikVetDb;Trusted_Connection=True;TrustServerCertificate=True;"
-dotnet user-secrets set "Jwt:Key" "en-az-32-karakterlik-guclu-bir-imza-anahtari"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<SQL_SERVER_BAGLANTI_CUMLESI>"
+dotnet user-secrets set "Jwt:Key" "<GIZLI_JWT_IMZA_ANAHTARI>"
 ```
 
 ### Uygulamayı Çalıştırma
