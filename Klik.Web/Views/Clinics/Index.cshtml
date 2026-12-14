@@ -45,10 +45,14 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var clinic in Model)
+                @foreach (var clinic in Model.OrderBy(c => DisplayHelper.ExtractCityFromAddress(c.Address)).ThenBy(c => c.Name))
                 {
+                    var city = DisplayHelper.ExtractCityFromAddress(clinic.Address);
                     <tr>
-                        <td class="fw-semibold">@clinic.Name</td>
+                        <td class="fw-semibold">
+                            <span class="klik-city-badge me-1">@city</span>
+                            @clinic.Name
+                        </td>
                         <td>@clinic.Phone</td>
                         <td>@clinic.Email</td>
                         <td>@clinic.Address</td>

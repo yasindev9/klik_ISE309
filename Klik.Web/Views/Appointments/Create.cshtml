@@ -143,18 +143,24 @@
             const date = dateInput.value;
 
             resetSelect(slotSelect, '-- Saat Seçiniz --', '');
+            slotFeedback.className = 'form-text text-muted';
             slotFeedback.textContent = '';
 
             if (!serviceId || serviceId === '0' || !vetId || vetId === '0' || !date) return;
+
+            slotFeedback.textContent = 'Müsait saatler kontrol ediliyor...';
 
             const res = await fetch(`/Appointments/GetAvailableSlots?serviceId=${serviceId}&veterinarianId=${vetId}&date=${date}`);
             const data = await res.json();
 
             if (!data.isAvailable) {
+                slotFeedback.className = 'form-text text-danger';
                 slotFeedback.textContent = data.message || 'Uygun saat bulunamadı.';
                 return;
             }
 
+            slotFeedback.className = 'form-text text-success';
+            slotFeedback.textContent = `${data.slots.length} uygun saat bulundu.`;
             data.slots.forEach(slot => {
                 const opt = new Option(slot.text, slot.value, false, selectedTime && slot.value === selectedTime);
                 slotSelect.add(opt);

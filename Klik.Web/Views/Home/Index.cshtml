@@ -1,36 +1,319 @@
+@using Klik.Web.ViewModels.Home
+@model HomeDashboardViewModel
 @{
     ViewData["Title"] = "Ana Sayfa";
+    var cities = Model.ActiveClinics
+        .Select(c => DisplayHelper.ExtractCityFromAddress(c.Address))
+        .Distinct()
+        .OrderBy(c => c)
+        .ToList();
 }
 
-<div class="p-5 mb-4 bg-light rounded-3 border">
-    <div class="container-fluid py-3">
-        <h1 class="display-5 fw-bold">Klik — Veteriner Kliniği Randevu ve Hasta Takip Sistemi</h1>
-        <p class="col-md-9 fs-5 text-muted">
-            Kliniklerin hizmetlerini, veteriner hekimlerin müsaitlik saatlerini, evcil hayvanlarınızın aşı takvimini
-            ve randevularınızı tek yerden yönetin.
-        </p>
-
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <div class="d-flex flex-wrap gap-2 mt-3">
-                <a asp-controller="Appointments" asp-action="Index" class="btn btn-primary">Randevularım</a>
-                @if (User.IsInRole(AppRoles.Member) || User.IsInRole(AppRoles.Admin))
-                {
-                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-success">+ Yeni Randevu Al</a>
-                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-secondary">Evcil Hayvanlar</a>
-                }
-                @if (User.IsInRole(AppRoles.Admin))
-                {
-                    <a asp-controller="Clinics" asp-action="Index" class="btn btn-outline-danger">Klinik Yönetimi</a>
-                }
+@if (!Model.IsAuthenticated)
+{
+    <div class="klik-hero p-4 p-lg-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="klik-city-badge d-inline-block mb-3">4 Şehir · @Model.ActiveClinics.Count Aktif Klinik</span>
+                <h1 class="h2 fw-bold mb-3">Evcil dostlarınız için düzenli randevu ve sağlık takibi</h1>
+                <p class="text-muted mb-4">
+                    İstanbul, Ankara, Sakarya ve Tokat'taki anlaşmalı veteriner kliniklerimizi inceleyin,
+                    uzman hekimlerin müsait saatlerine göre randevu alın ve aşı takvimini tek yerden takip edin.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary px-4">Ücretsiz Kayıt Ol</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary px-4">Giriş Yap</a>
+                </div>
             </div>
-        }
-        else
+            <div class="col-lg-5">
+                <div class="klik-step-box p-3 p-lg-4">
+                    <div class="fw-semibold mb-3 text-dark">3 Adımda Randevu</div>
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <span class="klik-step-num">1</span>
+                        <div>
+                            <div class="fw-semibold small">Evcil Hayvanınızı Kaydedin</div>
+                            <div class="text-muted small">Tür, ırk, doğum tarihi ve kilo bilgilerini ekleyin.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <span class="klik-step-num">2</span>
+                        <div>
+                            <div class="fw-semibold small">Şehir, Hizmet ve Hekim Seçin</div>
+                            <div class="text-muted small">Klinik çalışma saati ve hekim takvimine göre boş dilimleri görün.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="klik-step-num">3</span>
+                        <div>
+                            <div class="fw-semibold small">Muayene ve Aşı Takvimi</div>
+                            <div class="text-muted small">Hekim notlarını ve yaklaşan aşı tarihlerini anlık izleyin.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Şehirlere Göre Kliniklerimiz</h2>
+            <div class="small text-muted">Önce şehir, ardından klinik adı ve sunulan hizmetler listelenir.</div>
+        </div>
+        @if (cities.Any())
         {
-            <div class="d-flex gap-2 mt-3">
-                <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Giriş Yap</a>
-                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-success">Kayıt Ol</a>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Şehir filtresi">
+                <button type="button" class="btn btn-outline-primary active city-filter" data-city="all">
+                    Tümü (@Model.ActiveClinics.Count)
+                </button>
+                @foreach (var city in cities)
+                {
+                    var count = Model.ActiveClinics.Count(c => DisplayHelper.ExtractCityFromAddress(c.Address) == city);
+                    <button type="button" class="btn btn-outline-primary city-filter" data-city="@city">
+                        @city (@count)
+                    </button>
+                }
             </div>
         }
     </div>
-</div>
+
+    @if (!Model.ActiveClinics.Any())
+    {
+        <div class="alert alert-info">Henüz aktif klinik bulunmamaktadır.</div>
+    }
+    else
+    {
+        <div class="row g-3" id="clinicGrid">
+            @foreach (var clinic in Model.ActiveClinics.OrderBy(c => DisplayHelper.ExtractCityFromAddress(c.Address)).ThenBy(c => c.Name))
+            {
+                var city = DisplayHelper.ExtractCityFromAddress(clinic.Address);
+                var clinicServices = Model.ActiveServices.Where(s => s.ClinicId == clinic.Id).ToList();
+                <div class="col-md-6 clinic-card-col" data-city="@city">
+                    <div class="card klik-clinic-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <span class="klik-city-badge d-inline-block mb-1">@city</span>
+                                    <h5 class="card-title fw-bold mb-0">@city — @clinic.Name</h5>
+                                </div>
+                                <span class="badge bg-light text-dark border text-nowrap">@clinic.VeterinarianCount hekim</span>
+                            </div>
+                            <p class="small text-muted mb-2">@clinic.Address</p>
+                            <p class="small mb-3"><strong>Tel:</strong> @clinic.Phone</p>
+
+                            @if (clinicServices.Any())
+                            {
+                                <div class="small fw-semibold text-muted mb-2">Sunulan Hizmetler</div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var srv in clinicServices)
+                                    {
+                                        <span class="badge bg-light text-dark border fw-normal">
+                                            @srv.Name · @srv.DurationMinutes dk · @srv.Price.ToString("N0") ₺
+                                        </span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="klik-hero p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="small text-muted mb-1">Hoş geldiniz, <strong>@Model.UserEmail</strong></div>
+                <h1 class="h4 fw-bold mb-0">
+                    @if (Model.IsAdmin)
+                    {
+                        <span>Yönetim Paneli Özeti</span>
+                    }
+                    else if (Model.IsVeterinarian)
+                    {
+                        <span>Hekim Çalışma Alanı</span>
+                    }
+                    else
+                    {
+                        <span>Evcil Hayvan &amp; Randevu Özeti</span>
+                    }
+                </h1>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                @if (Model.IsMember || Model.IsAdmin)
+                {
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary">Evcil Hayvanlarım</a>
+                }
+                @if (Model.IsVeterinarian)
+                {
+                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-primary">
+                        Randevularım (@Model.PendingAppointmentCount bekleyen)
+                    </a>
+                    <a asp-controller="Vaccinations" asp-action="Create" class="btn btn-outline-primary">+ Aşı Kaydı Ekle</a>
+                }
+                @if (Model.IsAdmin)
+                {
+                    <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-primary">Raporlar (REST API)</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.IsAdmin && Model.AdminSummary is not null)
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card klik-kpi-card h-100">
+                    <div class="card-body">
+                        <div class="small text-muted">Aktif Klinik</div>
+                        <div class="fs-3 fw-bold">@Model.AdminSummary.TotalClinics</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card klik-kpi-card h-100">
+                    <div class="card-body">
+                        <div class="small text-muted">Aktif Veteriner</div>
+                        <div class="fs-3 fw-bold">@Model.AdminSummary.TotalVeterinarians</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card klik-kpi-card h-100" style="border-left-color: #d97706;">
+                    <div class="card-body">
+                        <div class="small text-muted">Bekleyen Randevu</div>
+                        <div class="fs-3 fw-bold text-warning">@Model.AdminSummary.PendingAppointments</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card klik-kpi-card h-100" style="border-left-color: #15803d;">
+                    <div class="card-body">
+                        <div class="small text-muted">Tamamlanan Ciro</div>
+                        <div class="fs-3 fw-bold text-success">@Model.AdminSummary.TotalCompletedRevenue.ToString("N2") ₺</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body py-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="small fw-semibold text-muted me-2">Hızlı Yönetim:</span>
+                    <a asp-controller="Clinics" asp-action="Index" class="btn btn-sm btn-outline-primary">Klinikler</a>
+                    <a asp-controller="Services" asp-action="Index" class="btn btn-sm btn-outline-primary">Hizmetler</a>
+                    <a asp-controller="Specialties" asp-action="Index" class="btn btn-sm btn-outline-primary">Uzmanlıklar</a>
+                    <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-sm btn-outline-primary">Veteriner Hekimler</a>
+                    <a asp-controller="Vaccinations" asp-action="Index" class="btn btn-sm btn-outline-primary">Aşı Kayıtları</a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="@(Model.IsMember ? "col-lg-8" : "col-12")">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title fw-bold mb-0">Son Randevular</h5>
+                        <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tümünü Gör</a>
+                    </div>
+
+                    @if (!Model.RecentAppointments.Any())
+                    {
+                        <div class="text-muted small">Henüz randevu kaydı bulunmuyor.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Hayvan</th>
+                                        <th>Klinik / Hizmet</th>
+                                        <th>Hekim</th>
+                                        <th>Durum</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.RecentAppointments)
+                                    {
+                                        var badge = DisplayHelper.GetAppointmentStatusBadge(item.Status);
+                                        <tr>
+                                            <td class="text-nowrap">@item.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                            <td class="fw-semibold">@item.PetName</td>
+                                            <td>
+                                                <div>@item.ServiceName</div>
+                                                <div class="small text-muted">@item.ClinicName</div>
+                                            </td>
+                                            <td>@item.VeterinarianName</td>
+                                            <td><span class="badge @badge.BadgeClass">@badge.Label</span></td>
+                                            <td class="text-end">
+                                                <a asp-controller="Appointments" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Detay</a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.IsMember)
+        {
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title fw-bold mb-0">Evcil Hayvanlarım</h5>
+                            <a asp-controller="Pets" asp-action="Create" class="btn btn-sm btn-outline-primary">+ Ekle</a>
+                        </div>
+
+                        @if (!Model.MemberPets.Any())
+                        {
+                            <p class="text-muted small mb-0">Henüz kayıtlı evcil hayvanınız yok.</p>
+                        }
+                        else
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var pet in Model.MemberPets)
+                                {
+                                    <a asp-controller="Pets" asp-action="Details" asp-route-id="@pet.Id"
+                                       class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-semibold">@pet.Name</div>
+                                            <div class="small text-muted">@pet.Species · @pet.Breed</div>
+                                        </div>
+                                        <span class="small text-primary fw-medium">Aşılar &amp; Detay →</span>
+                                    </a>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.city-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.city-filter').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const city = btn.dataset.city;
+                document.querySelectorAll('.clinic-card-col').forEach(col => {
+                    col.style.display = (city === 'all' || col.dataset.city === city) ? '' : 'none';
+                });
+            });
+        });
+    </script>
+}

@@ -25,4 +25,26 @@ public static class DisplayHelper
         AppointmentStatus.Cancelled => ("İptal Edildi", "bg-secondary"),
         _ => (status.ToString(), "bg-secondary")
     };
+
+    public static string ExtractCityFromAddress(string? address)
+    {
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            return "Genel";
+        }
+
+        var slashIndex = address.LastIndexOf('/');
+        if (slashIndex >= 0 && slashIndex < address.Length - 1)
+        {
+            return address[(slashIndex + 1)..].Trim();
+        }
+
+        var commaIndex = address.LastIndexOf(',');
+        if (commaIndex >= 0 && commaIndex < address.Length - 1)
+        {
+            return address[(commaIndex + 1)..].Trim();
+        }
+
+        return "Genel";
+    }
 }

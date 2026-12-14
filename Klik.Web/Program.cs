@@ -113,7 +113,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/mcp"),
+    branch => branch.UseHttpsRedirection());
 app.UseRouting();
 app.UseCors("McpCors");
 
