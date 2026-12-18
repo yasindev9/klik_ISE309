@@ -4,39 +4,30 @@
     var canCreate = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Member);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="mb-0">Randevular</h2>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon"><i class="bi bi-calendar2-check"></i></span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">Randevular</h2>
+            <p class="small text-muted mb-0">Tüm randevu durumları, onay akışı ve muayene geçmişi</p>
+        </div>
+    </div>
     <div class="d-flex flex-wrap gap-2 align-items-center">
         @if (Model.Any())
         {
             <div class="btn-group btn-group-sm" role="group" aria-label="Durum filtresi">
-                <button type="button" class="btn btn-outline-secondary active status-filter" data-status="all">Tümü (@Model.Count)</button>
-                <button type="button" class="btn btn-outline-secondary status-filter" data-status="Pending">Bekliyor</button>
-                <button type="button" class="btn btn-outline-secondary status-filter" data-status="Approved">Onaylandı</button>
-                <button type="button" class="btn btn-outline-secondary status-filter" data-status="Completed">Tamamlandı</button>
+                <button type="button" class="btn btn-outline-primary active status-filter" data-status="all">Tümü (@Model.Count)</button>
+                <button type="button" class="btn btn-outline-primary status-filter" data-status="Pending">Bekliyor</button>
+                <button type="button" class="btn btn-outline-primary status-filter" data-status="Approved">Onaylandı</button>
+                <button type="button" class="btn btn-outline-primary status-filter" data-status="Completed">Tamamlandı</button>
             </div>
         }
         @if (canCreate)
         {
-            <a asp-action="Create" class="btn btn-primary btn-sm">+ Yeni Randevu Al</a>
+            <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Yeni Randevu Al</a>
         }
     </div>
 </div>
-
-@if (TempData["SuccessMessage"] is string successMsg)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @successMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
-@if (TempData["ErrorMessage"] is string errorMsg)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @errorMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
 
 @if (!Model.Any())
 {
@@ -44,14 +35,13 @@
 }
 else
 {
-    <div class="table-responsive bg-white rounded border">
+    <div class="table-responsive table-card">
         <table class="table table-hover align-middle mb-0" id="appointmentsTable">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>Tarih / Saat</th>
                     <th>Evcil Hayvan</th>
-                    <th>Klinik</th>
-                    <th>Hizmet</th>
+                    <th>Klinik / Hizmet</th>
                     <th>Hekim</th>
                     <th class="text-center">Süre</th>
                     <th class="text-end">Ücret</th>
@@ -63,22 +53,32 @@ else
                 @foreach (var item in Model)
                 {
                     var badge = DisplayHelper.GetAppointmentStatusBadge(item.Status);
+                    var petInitial = string.IsNullOrWhiteSpace(item.PetName) ? "?" : item.PetName[..1].ToUpperInvariant();
                     <tr data-status="@item.Status">
                         <td class="fw-semibold text-nowrap">@item.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</td>
                         <td>
-                            @item.PetName
-                            <div class="small text-muted">@item.OwnerName</div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="klik-avatar-initial">@petInitial</span>
+                                <div>
+                                    <div class="fw-semibold">@item.PetName</div>
+                                    <div class="small text-muted">@item.OwnerName</div>
+                                </div>
+                            </div>
                         </td>
-                        <td>@item.ClinicName</td>
-                        <td>@item.ServiceName</td>
+                        <td>
+                            <div class="fw-medium">@item.ServiceName</div>
+                            <div class="small text-muted">@item.ClinicName</div>
+                        </td>
                         <td>@item.VeterinarianName</td>
-                        <td class="text-center text-nowrap">@item.DurationMinutes dk</td>
-                        <td class="text-end text-nowrap">@item.Price.ToString("N2") ₺</td>
+                        <td class="text-center text-nowrap text-muted">@item.DurationMinutes dk</td>
+                        <td class="text-end text-nowrap fw-semibold">@item.Price.ToString("N2") ₺</td>
                         <td class="text-center">
-                            <span class="badge @badge.BadgeClass">@badge.Label</span>
+                            <span class="@badge.BadgeClass">@badge.Label</span>
                         </td>
                         <td class="text-end text-nowrap">
-                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Detay</a>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">
+                                Detay <i class="bi bi-chevron-right"></i>
+                            </a>
                         </td>
                     </tr>
                 }

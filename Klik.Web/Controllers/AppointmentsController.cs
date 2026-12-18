@@ -175,8 +175,14 @@ public class AppointmentsController : Controller
     [HttpGet]
     public async Task<IActionResult> GetVetsByService(int serviceId)
     {
-        var vets = await _vetService.GetVetsForServiceAsync(serviceId);
-        return Json(vets.Select(v => new { id = v.Id, name = v.Name }));
+        var vets = await _vetService.GetVetOptionsForServiceAsync(serviceId);
+        return Json(vets.Select(v => new
+        {
+            id = v.Id,
+            name = v.Name,
+            bio = v.Bio,
+            specialties = v.Specialties
+        }));
     }
 
     [HttpGet]

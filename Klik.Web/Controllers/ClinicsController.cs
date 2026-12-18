@@ -12,10 +12,14 @@ namespace Klik.Web.Controllers;
 public class ClinicsController : Controller
 {
     private readonly IClinicService _clinicService;
+    private readonly IServiceCatalogService _serviceCatalogService;
 
-    public ClinicsController(IClinicService clinicService)
+    public ClinicsController(
+        IClinicService clinicService,
+        IServiceCatalogService serviceCatalogService)
     {
         _clinicService = clinicService;
+        _serviceCatalogService = serviceCatalogService;
     }
 
     [HttpGet]
@@ -28,7 +32,10 @@ public class ClinicsController : Controller
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new ClinicFormViewModel());
+        return View(new ClinicFormViewModel
+        {
+            InitialServices = ClinicFormViewModel.CreateDefaultTemplates()
+        });
     }
 
     [HttpPost]
@@ -37,6 +44,10 @@ public class ClinicsController : Controller
     {
         if (!ModelState.IsValid)
         {
+            if (model.InitialServices.Count == 0)
+            {
+                model.InitialServices = ClinicFormViewModel.CreateDefaultTemplates();
+            }
             return View(model);
         }
 
@@ -49,7 +60,27 @@ public class ClinicsController : Controller
             return View(model);
         }
 
-        TempData["SuccessMessage"] = "Klinik ve varsayılan çalışma saatleri oluşturuldu.";
+        int createdServicesCount = 0;
+        foreach (var srv in model.InitialServices.Where(s => s.IsSelected && !string.IsNullOrWhiteSpace(s.Name)))
+        {
+            var srvResult = await _serviceCatalogService.CreateAsync(new ServiceSaveDto
+            {
+                ClinicId = result.Data,
+                Name = srv.Name.Trim(),
+                Description = srv.Description,
+                DurationMinutes = srv.DurationMinutes > 0 ? srv.DurationMinutes : 30,
+                Price = srv.Price >= 0 ? srv.Price : 0,
+                IsActive = true
+            });
+            if (srvResult.Success)
+            {
+                createdServicesCount++;
+            }
+        }
+
+        TempData["SuccessMessage"] = createdServicesCount > 0
+            ? $"Klinik, çalışma saatleri ve {createdServicesCount} başlangıç hizmeti oluşturuldu."
+            : "Klinik ve varsayılan çalışma saatleri oluşturuldu.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -72,6 +103,7 @@ public class ClinicsController : Controller
             IsActive = clinic.IsActive
         };
 
+        ViewBag.ClinicServices = await _serviceCatalogService.GetAllAsync(id);
         return View(model);
     }
 
@@ -86,6 +118,7 @@ public class ClinicsController : Controller
 
         if (!ModelState.IsValid)
         {
+            ViewBag.ClinicServices = await _serviceCatalogService.GetAllAsync(id);
             return View(model);
         }
 
@@ -95,6 +128,7 @@ public class ClinicsController : Controller
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Klinik güncellenemedi.");
+            ViewBag.ClinicServices = await _serviceCatalogService.GetAllAsync(id);
             return View(model);
         }
 

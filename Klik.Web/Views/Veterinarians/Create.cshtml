@@ -4,59 +4,68 @@
     ViewData["Title"] = "Yeni Veteriner Hekim Ekle";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="card-title mb-4">Yeni Veteriner Hekim Ekle</h2>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon"><i class="bi bi-person-badge"></i></span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">Yeni Veteriner Hekim Ekle</h2>
+            <p class="small text-muted mb-0">Hekim hesabı oluşturun, uzmanlık alanlarını ve randevu verebileceği hizmetleri tanımlayın</p>
+        </div>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Listeye Dön</a>
+</div>
 
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-body p-4">
                 <form asp-action="Create" method="post">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label asp-for="ClinicId" class="form-label"></label>
+                            <label asp-for="ClinicId" class="form-label small fw-semibold"></label>
                             <select asp-for="ClinicId" asp-items="Model.Clinics" class="form-select" id="clinicSelect">
                                 <option value="0">-- Klinik Seçiniz --</option>
                             </select>
-                            <span asp-validation-for="ClinicId" class="text-danger"></span>
+                            <span asp-validation-for="ClinicId" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label asp-for="Title" class="form-label"></label>
-                            <input asp-for="Title" class="form-control" />
-                            <span asp-validation-for="Title" class="text-danger"></span>
+                            <label asp-for="Title" class="form-label small fw-semibold"></label>
+                            <input asp-for="Title" class="form-control" placeholder="Örn: Uzman Vet. Hekim" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="FullName" class="form-label"></label>
-                        <input asp-for="FullName" class="form-control" />
-                        <span asp-validation-for="FullName" class="text-danger"></span>
+                        <label asp-for="FullName" class="form-label small fw-semibold"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Adı Soyadı" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label asp-for="Email" class="form-label"></label>
-                            <input asp-for="Email" class="form-control" />
-                            <span asp-validation-for="Email" class="text-danger"></span>
+                            <label asp-for="Email" class="form-label small fw-semibold"></label>
+                            <input asp-for="Email" class="form-control" placeholder="dr.ornek@klikvet.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label asp-for="Password" class="form-label"></label>
+                            <label asp-for="Password" class="form-label small fw-semibold"></label>
                             <input asp-for="Password" class="form-control" />
-                            <span asp-validation-for="Password" class="text-danger"></span>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Bio" class="form-label"></label>
-                        <textarea asp-for="Bio" class="form-control" rows="2"></textarea>
-                        <span asp-validation-for="Bio" class="text-danger"></span>
+                        <label asp-for="Bio" class="form-label small fw-semibold"></label>
+                        <textarea asp-for="Bio" class="form-control" rows="2" placeholder="Deneyim ve çalışma alanları..."></textarea>
+                        <span asp-validation-for="Bio" class="text-danger small"></span>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Uzmanlık Alanları</label>
-                            <div class="border rounded p-2" style="max-height: 180px; overflow-y: auto;">
+                            <label class="form-label small fw-semibold">Uzmanlık Alanları <span class="text-danger">*</span></label>
+                            <div class="border rounded-3 p-2 bg-light-subtle" id="specialtiesContainer" style="max-height: 210px; overflow-y: auto;">
                                 @if (!Model.Specialties.Any())
                                 {
                                     <span class="text-muted small">Önce Uzmanlık Alanı ekleyin.</span>
@@ -65,16 +74,21 @@
                                 {
                                     var isChecked = Model.SelectedSpecialtyIds.Contains(sp.Id);
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="SelectedSpecialtyIds"
-                                               value="@sp.Id" id="sp_@sp.Id" checked="@(isChecked ? "checked" : null)" />
-                                        <label class="form-check-label" for="sp_@sp.Id">@sp.Name</label>
+                                        <input class="form-check-input specialty-cb" type="checkbox" name="SelectedSpecialtyIds"
+                                               value="@sp.Id" data-name="@sp.Name" id="sp_@sp.Id" checked="@(isChecked ? "checked" : null)" />
+                                        <label class="form-check-label small" for="sp_@sp.Id">@sp.Name</label>
                                     </div>
                                 }
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Verebildiği Hizmetler (Seçili Klinik)</label>
-                            <div class="border rounded p-2" id="servicesContainer" style="max-height: 180px; overflow-y: auto;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-semibold mb-0">Verebildiği Hizmetler (Seçili Klinik) <span class="text-danger">*</span></label>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" id="autoMatchBtn">
+                                    <i class="bi bi-check2-square me-1"></i>Uzmanlığa Uygun Seç
+                                </button>
+                            </div>
+                            <div class="border rounded-3 p-2 bg-light-subtle" id="servicesContainer" style="max-height: 210px; overflow-y: auto;">
                                 @if (!Model.ClinicServices.Any())
                                 {
                                     <span class="text-muted small">Bu klinikte henüz hizmet yok.</span>
@@ -83,22 +97,23 @@
                                 {
                                     var isChecked = Model.SelectedServiceIds.Contains(srv.Id);
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="SelectedServiceIds"
-                                               value="@srv.Id" id="srv_@srv.Id" checked="@(isChecked ? "checked" : null)" />
-                                        <label class="form-check-label" for="srv_@srv.Id">@srv.Name</label>
+                                        <input class="form-check-input vet-service-cb" type="checkbox" name="SelectedServiceIds"
+                                               value="@srv.Id" data-name="@srv.Name" id="srv_@srv.Id" checked="@(isChecked ? "checked" : null)" />
+                                        <label class="form-check-label small" for="srv_@srv.Id">@srv.Name</label>
                                     </div>
                                 }
                             </div>
+                            <div class="form-text small">Randevu oluşturmada hekim yalnızca seçili hizmetler için listelenir.</div>
                         </div>
                     </div>
 
-                    <div class="form-check mb-4">
+                    <div class="form-check form-switch mb-4">
                         <input asp-for="IsActive" class="form-check-input" />
-                        <label asp-for="IsActive" class="form-check-label"></label>
+                        <label asp-for="IsActive" class="form-check-label small fw-medium"></label>
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Kaydet</button>
                         <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
                     </div>
                 </form>
@@ -110,6 +125,41 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        function matchServicesBySpecialties() {
+            const selectedSpecs = Array.from(document.querySelectorAll('.specialty-cb:checked'))
+                .map(cb => (cb.dataset.name || '').toLowerCase());
+            if (!selectedSpecs.length) return;
+
+            const rules = [
+                { spec: 'küçük hayvan', keywords: ['genel muayene', 'karma aşı', 'kuduz', 'tıraş', 'bakım', 'parazit'] },
+                { spec: 'cerrahi', keywords: ['cerrahi', 'kısırlaştırma', 'ortopedi'] },
+                { spec: 'dermatoloji', keywords: ['dermatoloji', 'tüy', 'tıraş'] },
+                { spec: 'diş', keywords: ['diş'] },
+                { spec: 'egzotik', keywords: ['egzotik'] },
+                { spec: 'kardiyoloji', keywords: ['kardiyoloji', 'ekg'] },
+                { spec: 'ortopedi', keywords: ['ortopedi'] }
+            ];
+
+            document.querySelectorAll('.vet-service-cb').forEach(cb => {
+                const srvName = (cb.dataset.name || '').toLowerCase();
+                let shouldCheck = false;
+                for (const specName of selectedSpecs) {
+                    const rule = rules.find(r => specName.includes(r.spec));
+                    if (rule && rule.keywords.some(k => srvName.includes(k))) {
+                        shouldCheck = true;
+                        break;
+                    }
+                    if (srvName.includes(specName.split(' ')[0])) {
+                        shouldCheck = true;
+                        break;
+                    }
+                }
+                if (shouldCheck) cb.checked = true;
+            });
+        }
+
+        document.getElementById('autoMatchBtn').addEventListener('click', matchServicesBySpecialties);
+
         document.getElementById('clinicSelect').addEventListener('change', async function () {
             const container = document.getElementById('servicesContainer');
             const clinicId = this.value;
@@ -125,9 +175,10 @@
             }
             container.innerHTML = items.map(s => `
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="SelectedServiceIds" value="${s.id}" id="srv_${s.id}" />
-                    <label class="form-check-label" for="srv_${s.id}">${s.name}</label>
+                    <input class="form-check-input vet-service-cb" type="checkbox" name="SelectedServiceIds" value="${s.id}" data-name="${s.name}" id="srv_${s.id}" />
+                    <label class="form-check-label small" for="srv_${s.id}">${s.name}</label>
                 </div>`).join('');
+            matchServicesBySpecialties();
         });
     </script>
 }

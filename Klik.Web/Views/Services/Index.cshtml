@@ -6,29 +6,20 @@
     int? selectedClinicId = ViewBag.SelectedClinicId;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="mb-0">Hizmet Yönetimi</h2>
-    <a asp-action="Create" asp-route-clinicId="@selectedClinicId" class="btn btn-primary">+ Yeni Hizmet Ekle</a>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">Hizmet Yönetimi</h2>
+            <p class="small text-muted mb-0">Klinik bazlı sunulan hizmetler, süreler ve işlem ücretleri</p>
+        </div>
+    </div>
+    <a asp-action="Create" asp-route-clinicId="@selectedClinicId" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Yeni Hizmet Ekle</a>
 </div>
-
-@if (TempData["SuccessMessage"] is string successMsg)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @successMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
-@if (TempData["ErrorMessage"] is string errorMsg)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @errorMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
 
 <form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
     <div class="col-md-4">
-        <label class="form-label">Kliniğe Göre Filtrele</label>
+        <label class="form-label small fw-semibold">Kliniğe Göre Filtrele</label>
         <select name="clinicId" class="form-select" onchange="this.form.submit()">
             <option value="">Tüm Klinikler</option>
             @foreach (var item in clinics)
@@ -45,9 +36,9 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle border">
-            <thead class="table-light">
+    <div class="table-responsive table-card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
                 <tr>
                     <th>Klinik</th>
                     <th>Hizmet Adı</th>
@@ -62,27 +53,26 @@ else
                 @foreach (var s in Model)
                 {
                     <tr>
-                        <td>@s.ClinicName</td>
+                        <td class="small text-muted">@s.ClinicName</td>
                         <td class="fw-semibold">@s.Name</td>
                         <td class="text-muted small">@(s.Description ?? "-")</td>
-                        <td class="text-center">@s.DurationMinutes dk</td>
-                        <td class="text-end fw-semibold">@s.Price.ToString("N2") ₺</td>
+                        <td class="text-center text-nowrap text-muted">@s.DurationMinutes dk</td>
+                        <td class="text-end fw-semibold text-nowrap">@s.Price.ToString("N2") ₺</td>
                         <td class="text-center">
-                            @if (s.IsActive)
-                            {
-                                <span class="badge bg-success">Aktif</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-warning text-dark">Pasif</span>
-                            }
+                            <span class="klik-badge @(s.IsActive ? "klik-badge-completed" : "klik-badge-pending")">
+                                @(s.IsActive ? "Aktif" : "Pasif")
+                            </span>
                         </td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <div class="d-inline-flex gap-1">
-                                <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-outline-primary btn-sm" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
                                 <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline"
                                       onsubmit="return confirm('Bu hizmeti silmek istediğinize emin misiniz?');">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Sil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
                                 </form>
                             </div>
                         </td>

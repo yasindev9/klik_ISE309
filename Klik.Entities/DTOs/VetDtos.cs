@@ -6,6 +6,14 @@ public class LookupItemDto
     public string Name { get; set; } = string.Empty;
 }
 
+public class VetServiceOptionDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Bio { get; set; }
+    public List<string> Specialties { get; set; } = [];
+}
+
 public class VetListDto
 {
     public int Id { get; set; }

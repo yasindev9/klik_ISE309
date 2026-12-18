@@ -3,48 +3,80 @@
     ViewData["Title"] = Model.Pet.Name;
     var isAdminOrVet = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Veterinarian);
     var isMemberOrAdmin = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Member);
+    var visual = DisplayHelper.GetSpeciesVisual(Model.Pet.Species);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">@Model.Pet.Name</h2>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon" style="background:@visual.BgStyle; color:@visual.AccentColor;">
+            <i class="bi @visual.IconClass"></i>
+        </span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">@Model.Pet.Name</h2>
+            <p class="small text-muted mb-0">@Model.Pet.Species · @Model.Pet.Breed</p>
+        </div>
+    </div>
     <div class="d-flex gap-2">
         @if (isMemberOrAdmin)
         {
             <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-primary btn-sm">
-                Randevu Al
+                <i class="bi bi-calendar-plus me-1"></i>Randevu Al
             </a>
         }
-        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+        @if (isMemberOrAdmin)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Listeye Dön</a>
+        }
     </div>
 </div>
 
 <div class="row g-4">
     <div class="col-md-4">
-        <div class="card shadow-sm">
+        <div class="card overflow-hidden">
             @if (!string.IsNullOrWhiteSpace(Model.Pet.PhotoPath))
             {
-                <img src="@Model.Pet.PhotoPath" class="card-img-top" alt="@Model.Pet.Name" style="max-height: 260px; object-fit: cover;" />
+                <img src="@Model.Pet.PhotoPath" class="card-img-top" alt="@Model.Pet.Name" style="max-height: 240px; object-fit: cover;" />
+            }
+            else
+            {
+                <div class="klik-pet-placeholder" style="background:@visual.BgStyle; color:@visual.AccentColor; height: 150px;">
+                    <i class="bi @visual.IconClass" style="font-size: 2.5rem;"></i>
+                </div>
             }
             <div class="card-body">
-                <p class="mb-2"><strong>Tür:</strong> @Model.Pet.Species</p>
-                <p class="mb-2"><strong>Irk:</strong> @Model.Pet.Breed</p>
-                <p class="mb-2"><strong>Doğum Tarihi:</strong> @Model.Pet.BirthDate.ToString("dd.MM.yyyy")</p>
-                <p class="mb-2"><strong>Kilo:</strong> @Model.Pet.WeightKg.ToString("0.##") kg</p>
-                <p class="mb-2"><strong>Sahibi:</strong> @Model.Pet.OwnerName (@Model.Pet.OwnerEmail)</p>
-                <p class="mb-0"><strong>Toplam Randevu:</strong> @Model.Pet.AppointmentCount</p>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Tür / Irk</span>
+                    <span class="fw-semibold">@Model.Pet.Species · @Model.Pet.Breed</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Doğum Tarihi</span>
+                    <span class="fw-semibold">@Model.Pet.BirthDate.ToString("dd.MM.yyyy")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Kilo</span>
+                    <span class="fw-semibold">@Model.Pet.WeightKg.ToString("0.##") kg</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Sahibi</span>
+                    <span class="fw-semibold text-end">@Model.Pet.OwnerName</span>
+                </div>
+                <div class="d-flex justify-content-between pt-2 small">
+                    <span class="text-muted">Toplam Randevu</span>
+                    <span class="fw-semibold">@Model.Pet.AppointmentCount</span>
+                </div>
             </div>
         </div>
     </div>
 
     <div class="col-md-8">
-        <div class="card shadow-sm">
+        <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="card-title mb-0">Aşı Geçmişi</h4>
+                    <h4 class="h5 fw-bold mb-0"><i class="bi bi-shield-check text-primary me-2"></i>Aşı Geçmişi</h4>
                     @if (isAdminOrVet)
                     {
-                        <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-success btn-sm">
-                            + Aşı Kaydı Ekle
+                        <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>Aşı Kaydı Ekle
                         </a>
                     }
                 </div>
@@ -57,7 +89,7 @@
                 {
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
+                            <thead>
                                 <tr>
                                     <th>Aşı Adı</th>
                                     <th>Yapıldığı Tarih</th>
@@ -72,7 +104,19 @@
                                     <tr>
                                         <td class="fw-semibold">@v.VaccineName</td>
                                         <td>@v.AdministeredDate.ToString("dd.MM.yyyy")</td>
-                                        <td>@(v.NextDoseDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>
+                                            @if (v.NextDoseDate.HasValue)
+                                            {
+                                                var isUpcoming = v.NextDoseDate.Value >= DateOnly.FromDateTime(DateTime.Today);
+                                                <span class="klik-badge @(isUpcoming ? "klik-badge-approved" : "klik-badge-cancelled")">
+                                                    @v.NextDoseDate.Value.ToString("dd.MM.yyyy")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
                                         <td>@(v.VeterinarianName ?? "-")</td>
                                         <td class="small text-muted">@(v.Notes ?? "-")</td>
                                     </tr>

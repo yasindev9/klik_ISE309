@@ -7,6 +7,7 @@ public interface IVetService
 {
     Task<List<VetListDto>> GetAllAsync(int? clinicId = null, bool onlyActive = false);
     Task<List<LookupItemDto>> GetVetsForServiceAsync(int serviceId);
+    Task<List<VetServiceOptionDto>> GetVetOptionsForServiceAsync(int serviceId);
     Task<VetEditDataDto?> GetByIdAsync(int id);
     Task<int?> GetVetIdByUserIdAsync(string userId);
     Task<ServiceResult<int>> CreateAsync(VetCreateDto dto);

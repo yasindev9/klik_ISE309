@@ -5,63 +5,81 @@
     var services = ViewBag.Services as List<SelectListItem> ?? [];
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h2 class="mb-0">Raporlama ve REST API Paneli</h2>
-        <p class="text-muted small mb-0">Bu sayfadaki tüm veriler <code>/api/reports/*</code> REST uçlarından canlı olarak çekilir.</p>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon"><i class="bi bi-bar-chart-line"></i></span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">Raporlama ve REST API Paneli</h2>
+            <p class="small text-muted mb-0">Tüm metrik ve grafikler <code>/api/reports/*</code> uçlarından LINQ sorgularıyla canlı çekilir.</p>
+        </div>
     </div>
 </div>
 
 <div class="row g-3 mb-4" id="summaryCards">
-    <div class="col-md">
-        <div class="card shadow-sm border-0 bg-light">
-            <div class="card-body">
-                <div class="text-muted small">Aktif Klinik</div>
-                <div class="fs-4 fw-bold" id="kpiClinics">-</div>
+    <div class="col-6 col-md">
+        <div class="card klik-kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted">Aktif Klinik</div>
+                    <div class="fs-4 fw-bold" id="kpiClinics">-</div>
+                </div>
+                <span class="klik-kpi-icon" style="background:#ccfbf1; color:#0f766e;"><i class="bi bi-hospital"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-md">
-        <div class="card shadow-sm border-0 bg-light">
-            <div class="card-body">
-                <div class="text-muted small">Aktif Veteriner</div>
-                <div class="fs-4 fw-bold" id="kpiVets">-</div>
+    <div class="col-6 col-md">
+        <div class="card klik-kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted">Aktif Veteriner</div>
+                    <div class="fs-4 fw-bold" id="kpiVets">-</div>
+                </div>
+                <span class="klik-kpi-icon" style="background:#e0f2fe; color:#0369a1;"><i class="bi bi-person-badge"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-md">
-        <div class="card shadow-sm border-0 bg-light">
-            <div class="card-body">
-                <div class="text-muted small">Kayıtlı Hayvan</div>
-                <div class="fs-4 fw-bold" id="kpiPets">-</div>
+    <div class="col-6 col-md">
+        <div class="card klik-kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted">Kayıtlı Hayvan</div>
+                    <div class="fs-4 fw-bold" id="kpiPets">-</div>
+                </div>
+                <span class="klik-kpi-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="bi bi-heart"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-md">
-        <div class="card shadow-sm border-0 bg-light">
-            <div class="card-body">
-                <div class="text-muted small">Bekleyen Randevu</div>
-                <div class="fs-4 fw-bold text-warning" id="kpiPending">-</div>
+    <div class="col-6 col-md">
+        <div class="card klik-kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted">Bekleyen Randevu</div>
+                    <div class="fs-4 fw-bold text-warning" id="kpiPending">-</div>
+                </div>
+                <span class="klik-kpi-icon" style="background:#fef3c7; color:#b45309;"><i class="bi bi-hourglass-split"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-md">
-        <div class="card shadow-sm border-0 bg-light">
-            <div class="card-body">
-                <div class="text-muted small">Tamamlanan Ciro</div>
-                <div class="fs-4 fw-bold text-success" id="kpiRevenue">-</div>
+    <div class="col-12 col-md">
+        <div class="card klik-kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted">Tamamlanan Ciro</div>
+                    <div class="fs-4 fw-bold text-success" id="kpiRevenue">-</div>
+                </div>
+                <span class="klik-kpi-icon" style="background:#dcfce7; color:#15803d;"><i class="bi bi-cash-coin"></i></span>
             </div>
         </div>
     </div>
 </div>
 
-<div class="card shadow-sm mb-4">
+<div class="card mb-4">
     <div class="card-body p-4">
-        <h5 class="card-title mb-3">Hizmet Türüne Göre Randevu ve Ciro Raporu</h5>
+        <h5 class="card-title fw-bold mb-3"><i class="bi bi-graph-up text-primary me-2"></i>Hizmet Türüne Göre Randevu ve Ciro Raporu</h5>
 
-        <div class="row g-2 align-items-end mb-3">
+        <div class="row g-2 align-items-end mb-4">
             <div class="col-md-4">
-                <label class="form-label">Klinik</label>
+                <label class="form-label small fw-semibold">Klinik</label>
                 <select id="clinicFilter" class="form-select">
                     <option value="">Tüm Klinikler</option>
                     @foreach (var item in clinics)
@@ -71,23 +89,27 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label">Başlangıç Tarihi</label>
+                <label class="form-label small fw-semibold">Başlangıç Tarihi</label>
                 <input type="date" id="startDateFilter" class="form-control" />
             </div>
             <div class="col-md-3">
-                <label class="form-label">Bitiş Tarihi</label>
+                <label class="form-label small fw-semibold">Bitiş Tarihi</label>
                 <input type="date" id="endDateFilter" class="form-control" />
             </div>
             <div class="col-md-2">
-                <button type="button" id="loadRevenueBtn" class="btn btn-primary w-100">Raporu Getir</button>
+                <button type="button" id="loadRevenueBtn" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Raporu Getir</button>
             </div>
         </div>
 
         <div id="revenueError" class="alert alert-danger d-none"></div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle border mb-0">
-                <thead class="table-light">
+        <div class="mb-4 p-3 rounded-3 border bg-light-subtle" id="chartContainerWrap" style="height: 270px;">
+            <canvas id="revenueChart"></canvas>
+        </div>
+
+        <div class="table-responsive table-card">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
                     <tr>
                         <th>Klinik</th>
                         <th>Hizmet</th>
@@ -107,13 +129,13 @@
     </div>
 </div>
 
-<div class="card shadow-sm">
+<div class="card">
     <div class="card-body p-4">
-        <h5 class="card-title mb-3">Tarihe ve Hizmete Göre Uygun Hekim Sorgulama (LINQ + REST API)</h5>
+        <h5 class="card-title fw-bold mb-3"><i class="bi bi-search text-primary me-2"></i>Tarihe ve Hizmete Göre Uygun Hekim Sorgulama (LINQ + REST API)</h5>
 
         <div class="row g-2 align-items-end mb-3">
             <div class="col-md-6">
-                <label class="form-label">Hizmet Seçiniz</label>
+                <label class="form-label small fw-semibold">Hizmet Seçiniz</label>
                 <select id="searchServiceSelect" class="form-select">
                     <option value="">-- Hizmet Seçiniz --</option>
                     @foreach (var item in services)
@@ -123,13 +145,13 @@
                 </select>
             </div>
             <div class="col-md-4">
-                <label class="form-label">Tarih</label>
+                <label class="form-label small fw-semibold">Tarih</label>
                 <input type="date" id="searchDateInput" class="form-control"
                        value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")"
                        min="@DateTime.Today.ToString("yyyy-MM-dd")" />
             </div>
             <div class="col-md-2">
-                <button type="button" id="searchVetsBtn" class="btn btn-outline-primary w-100">Hekimleri Getir</button>
+                <button type="button" id="searchVetsBtn" class="btn btn-outline-primary w-100"><i class="bi bi-search me-1"></i>Sorgula</button>
             </div>
         </div>
 
@@ -138,7 +160,10 @@
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script>
+        let revenueChartInstance = null;
+
         async function loadSummary() {
             const res = await fetch('/api/reports/summary');
             if (!res.ok) return;
@@ -148,7 +173,71 @@
             document.getElementById('kpiPets').textContent = data.totalPets;
             document.getElementById('kpiPending').textContent = data.pendingAppointments;
             document.getElementById('kpiRevenue').textContent =
-                Number(data.totalCompletedRevenue).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺';
+                Number(data.totalCompletedRevenue).toLocaleString('tr-TR', { minimumFractionDigits: 0 }) + ' ₺';
+        }
+
+        function renderRevenueChart(rows) {
+            const wrap = document.getElementById('chartContainerWrap');
+            if (!rows || !rows.length) {
+                wrap.classList.add('d-none');
+                return;
+            }
+            wrap.classList.remove('d-none');
+
+            const byService = {};
+            rows.forEach(r => {
+                if (!byService[r.serviceName]) {
+                    byService[r.serviceName] = { completed: 0, projected: 0 };
+                }
+                byService[r.serviceName].completed += Number(r.completedRevenue);
+                byService[r.serviceName].projected += Number(r.projectedRevenue);
+            });
+
+            const labels = Object.keys(byService);
+            const completedData = labels.map(k => byService[k].completed);
+            const projectedData = labels.map(k => byService[k].projected);
+
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChartInstance) {
+                revenueChartInstance.destroy();
+            }
+            revenueChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Kesinleşen Ciro (₺)',
+                            data: completedData,
+                            backgroundColor: 'rgba(15, 118, 110, 0.85)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Beklenen + Kesinleşen (₺)',
+                            data: projectedData,
+                            backgroundColor: 'rgba(20, 184, 166, 0.35)',
+                            borderColor: 'rgba(15, 118, 110, 0.6)',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: v => v.toLocaleString('tr-TR') + ' ₺'
+                            }
+                        }
+                    }
+                }
+            });
         }
 
         async function loadRevenueReport() {
@@ -174,6 +263,8 @@
             }
 
             const rows = await res.json();
+            renderRevenueChart(rows);
+
             if (!rows.length) {
                 tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Seçilen kriterlerde randevu kaydı bulunamadı.</td></tr>';
                 return;
@@ -181,12 +272,12 @@
 
             tbody.innerHTML = rows.map(r => `
                 <tr>
-                    <td>${r.clinicName}</td>
+                    <td class="small text-muted">${r.clinicName}</td>
                     <td class="fw-semibold">${r.serviceName}</td>
                     <td class="text-center">${r.totalAppointments}</td>
-                    <td class="text-center"><span class="badge bg-warning text-dark">${r.pendingCount}</span></td>
-                    <td class="text-center"><span class="badge bg-primary">${r.approvedCount}</span></td>
-                    <td class="text-center"><span class="badge bg-success">${r.completedCount}</span></td>
+                    <td class="text-center fw-semibold text-warning">${r.pendingCount}</td>
+                    <td class="text-center fw-semibold text-primary">${r.approvedCount}</td>
+                    <td class="text-center fw-semibold text-success">${r.completedCount}</td>
                     <td class="text-end fw-semibold">${Number(r.completedRevenue).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</td>
                     <td class="text-end text-muted">${Number(r.projectedRevenue).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</td>
                 </tr>`).join('');
@@ -198,7 +289,7 @@
             const date = document.getElementById('searchDateInput').value;
 
             if (!serviceId) {
-                container.innerHTML = '<div class="alert alert-warning">Lütfen bir hizmet seçiniz.</div>';
+                container.innerHTML = '<div class="alert alert-warning py-2 small">Lütfen bir hizmet seçiniz.</div>';
                 return;
             }
 
@@ -206,20 +297,20 @@
             const data = await res.json();
 
             if (!res.ok) {
-                container.innerHTML = `<div class="alert alert-danger">${data.error || 'Sorgu başarısız.'}</div>`;
+                container.innerHTML = `<div class="alert alert-danger py-2 small">${data.error || 'Sorgu başarısız.'}</div>`;
                 return;
             }
 
             if (!data.length) {
-                container.innerHTML = '<div class="alert alert-info mb-0">Bu tarihte seçilen hizmet için uygun hekim bulunamadı.</div>';
+                container.innerHTML = '<div class="alert alert-info mb-0 py-2 small">Bu tarihte seçilen hizmet için uygun hekim bulunamadı.</div>';
                 return;
             }
 
             container.innerHTML = data.map(v => `
-                <div class="border rounded p-3 mb-2">
-                    <div class="fw-semibold">${v.title} ${v.fullName} <span class="text-muted fw-normal">— ${v.clinicName}</span></div>
+                <div class="border rounded-3 p-3 mb-2 bg-white">
+                    <div class="fw-semibold">${v.title} ${v.fullName} <span class="text-muted fw-normal small">— ${v.clinicName}</span></div>
                     <div class="mt-2 d-flex flex-wrap gap-1">
-                        ${v.availableSlots.map(s => `<span class="badge bg-light text-dark border">${s.displayText}</span>`).join('')}
+                        ${v.availableSlots.map(s => `<span class="klik-service-pill">${s.displayText}</span>`).join('')}
                     </div>
                 </div>`).join('');
         }

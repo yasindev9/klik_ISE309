@@ -3,32 +3,22 @@
 @{
     ViewData["Title"] = "Veteriner Hekimler";
     var clinics = ViewBag.Clinics as List<SelectListItem> ?? [];
-    int? selectedClinicId = ViewBag.SelectedClinicId;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="mb-0">Veteriner Hekim Yönetimi</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner Hekim Ekle</a>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon"><i class="bi bi-person-badge"></i></span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">Veteriner Hekim Yönetimi</h2>
+            <p class="small text-muted mb-0">Hekimler, uzmanlık alanları ve randevu verebildikleri işlemler</p>
+        </div>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Yeni Veteriner Hekim Ekle</a>
 </div>
-
-@if (TempData["SuccessMessage"] is string successMsg)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @successMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
-@if (TempData["ErrorMessage"] is string errorMsg)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @errorMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
 
 <form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
     <div class="col-md-4">
-        <label class="form-label">Kliniğe Göre Filtrele</label>
+        <label class="form-label small fw-semibold">Kliniğe Göre Filtrele</label>
         <select name="clinicId" class="form-select" onchange="this.form.submit()">
             <option value="">Tüm Klinikler</option>
             @foreach (var item in clinics)
@@ -45,9 +35,9 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle border">
-            <thead class="table-light">
+    <div class="table-responsive table-card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
                 <tr>
                     <th>Hekim</th>
                     <th>Klinik</th>
@@ -66,39 +56,42 @@ else
                             <div class="fw-semibold">@v.Title @v.FullName</div>
                             <div class="small text-muted">@v.Email</div>
                         </td>
-                        <td>@v.ClinicName</td>
+                        <td class="small">@v.ClinicName</td>
                         <td>
-                            @foreach (var sp in v.Specialties)
-                            {
-                                <span class="badge bg-light text-dark border me-1">@sp</span>
-                            }
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var sp in v.Specialties)
+                                {
+                                    <span class="klik-city-badge">@sp</span>
+                                }
+                            </div>
                         </td>
                         <td>
-                            @foreach (var srv in v.Services)
-                            {
-                                <span class="badge bg-secondary me-1">@srv</span>
-                            }
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var srv in v.Services)
+                                {
+                                    <span class="klik-service-pill">@srv</span>
+                                }
+                            </div>
                         </td>
+                        <td class="text-center text-nowrap small text-muted">@v.AvailabilityCount dilim</td>
                         <td class="text-center">
-                            <span class="badge bg-info text-dark">@v.AvailabilityCount dilim</span>
+                            <span class="klik-badge @(v.IsActive ? "klik-badge-completed" : "klik-badge-pending")">
+                                @(v.IsActive ? "Aktif" : "Pasif")
+                            </span>
                         </td>
-                        <td class="text-center">
-                            @if (v.IsActive)
-                            {
-                                <span class="badge bg-success">Aktif</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-warning text-dark">Pasif</span>
-                            }
-                        </td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <div class="d-inline-flex gap-1">
-                                <a asp-action="Availabilities" asp-route-id="@v.Id" class="btn btn-outline-secondary btn-sm">Müsaitlik</a>
-                                <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                <a asp-action="Availabilities" asp-route-id="@v.Id" class="btn btn-outline-secondary btn-sm" title="Müsaitlik Saatleri">
+                                    <i class="bi bi-calendar-week me-1"></i>Müsaitlik
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-outline-primary btn-sm" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
                                 <form asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline"
                                       onsubmit="return confirm('Bu veteriner hekimi silmek istediğinize emin misiniz?');">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Sil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
                                 </form>
                             </div>
                         </td>

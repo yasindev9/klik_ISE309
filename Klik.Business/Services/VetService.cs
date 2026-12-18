@@ -89,6 +89,38 @@ public class VetService : IVetService
             .ToListAsync();
     }
 
+    public async Task<List<VetServiceOptionDto>> GetVetOptionsForServiceAsync(int serviceId)
+    {
+        var service = await _context.Services
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => !s.IsDeleted && s.IsActive && s.Id == serviceId);
+
+        if (service is null)
+        {
+            return [];
+        }
+
+        return await _context.Veterinarians
+            .AsNoTracking()
+            .Where(v => !v.IsDeleted
+                && v.IsActive
+                && v.ClinicId == service.ClinicId
+                && v.VeterinarianServices.Any(vs => vs.ServiceId == serviceId))
+            .OrderBy(v => v.FullName)
+            .Select(v => new VetServiceOptionDto
+            {
+                Id = v.Id,
+                Name = string.IsNullOrWhiteSpace(v.Title) ? v.FullName : $"{v.Title} {v.FullName}",
+                Bio = v.Bio,
+                Specialties = v.VeterinarianSpecialties
+                    .Where(vs => !vs.Specialty.IsDeleted)
+                    .Select(vs => vs.Specialty.Name)
+                    .OrderBy(n => n)
+                    .ToList()
+            })
+            .ToListAsync();
+    }
+
     public async Task<VetEditDataDto?> GetByIdAsync(int id)
     {
         return await _context.Veterinarians
@@ -120,6 +152,16 @@ public class VetService : IVetService
 
     public async Task<ServiceResult<int>> CreateAsync(VetCreateDto dto)
     {
+        if (dto.IsActive && dto.SpecialtyIds.Count == 0)
+        {
+            return ServiceResult<int>.Fail("Aktif bir veteriner hekim için en az bir uzmanlık alanı seçilmelidir.");
+        }
+
+        if (dto.IsActive && dto.ServiceIds.Count == 0)
+        {
+            return ServiceResult<int>.Fail("Aktif bir veteriner hekim için verebildiği en az bir hizmet seçilmelidir.");
+        }
+
         var validationError = await ValidateClinicSpecialtiesAndServicesAsync(
             dto.ClinicId, dto.SpecialtyIds, dto.ServiceIds);
 
@@ -215,6 +257,16 @@ public class VetService : IVetService
         if (vet is null)
         {
             return ServiceResult.Fail("Veteriner hekim bulunamadı.");
+        }
+
+        if (dto.IsActive && dto.SpecialtyIds.Count == 0)
+        {
+            return ServiceResult.Fail("Aktif bir veteriner hekim için en az bir uzmanlık alanı seçilmelidir.");
+        }
+
+        if (dto.IsActive && dto.ServiceIds.Count == 0)
+        {
+            return ServiceResult.Fail("Aktif bir veteriner hekim için verebildiği en az bir hizmet seçilmelidir.");
         }
 
         if (vet.ClinicId != dto.ClinicId)

@@ -29,6 +29,7 @@ public class PetsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Member}")]
     public async Task<IActionResult> Index()
     {
         var pets = await _petService.GetAllAsync(User.GetUserId(), User.IsInRole(AppRoles.Admin));
@@ -58,6 +59,7 @@ public class PetsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Member}")]
     public IActionResult Create()
     {
         return View(new PetFormViewModel());
@@ -65,6 +67,7 @@ public class PetsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Member}")]
     public async Task<IActionResult> Create(PetFormViewModel model)
     {
         if (!ModelState.IsValid)
@@ -102,6 +105,7 @@ public class PetsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Member}")]
     public async Task<IActionResult> Edit(int id)
     {
         var pet = await _petService.GetByIdForEditAsync(id, User.GetUserId(), User.IsInRole(AppRoles.Admin));
@@ -124,6 +128,7 @@ public class PetsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Member}")]
     public async Task<IActionResult> Edit(int id, PetFormViewModel model)
     {
         if (id != model.Id)
@@ -167,6 +172,7 @@ public class PetsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Member}")]
     public async Task<IActionResult> Delete(int id)
     {
         var result = await _petService.DeleteAsync(id, User.GetUserId(), User.IsInRole(AppRoles.Admin));

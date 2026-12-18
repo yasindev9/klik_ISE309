@@ -5,28 +5,19 @@
     int? filteredPetId = ViewBag.FilteredPetId;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Aşı Kayıtları</h2>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon"><i class="bi bi-shield-check"></i></span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">Aşı Kayıtları</h2>
+            <p class="small text-muted mb-0">Evcil hayvanların geçmiş aşı uygulamaları ve yaklaşan doz takvimi</p>
+        </div>
+    </div>
     @if (isAdminOrVet)
     {
-        <a asp-action="Create" asp-route-petId="@filteredPetId" class="btn btn-primary">+ Yeni Aşı Kaydı</a>
+        <a asp-action="Create" asp-route-petId="@filteredPetId" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Yeni Aşı Kaydı</a>
     }
 </div>
-
-@if (TempData["SuccessMessage"] is string successMsg)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @successMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
-@if (TempData["ErrorMessage"] is string errorMsg)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @errorMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-    </div>
-}
 
 @if (!Model.Any())
 {
@@ -34,9 +25,9 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle border">
-            <thead class="table-light">
+    <div class="table-responsive table-card">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
                 <tr>
                     <th>Evcil Hayvan</th>
                     <th>Sahibi</th>
@@ -56,34 +47,40 @@ else
                 {
                     <tr>
                         <td class="fw-semibold">
-                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId">@item.PetName</a>
+                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId" class="fw-semibold">
+                                <i class="bi bi-heart-fill text-primary me-1 small"></i>@item.PetName
+                            </a>
                         </td>
-                        <td>@item.OwnerName</td>
-                        <td>@item.VaccineName</td>
-                        <td>@item.AdministeredDate.ToString("dd.MM.yyyy")</td>
-                        <td>
+                        <td class="small text-muted">@item.OwnerName</td>
+                        <td class="fw-semibold">@item.VaccineName</td>
+                        <td class="text-nowrap">@item.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                        <td class="text-nowrap">
                             @if (item.NextDoseDate.HasValue)
                             {
                                 var isUpcoming = item.NextDoseDate.Value >= DateOnly.FromDateTime(DateTime.Today);
-                                <span class="badge @(isUpcoming ? "bg-info text-dark" : "bg-secondary")">
+                                <span class="klik-badge @(isUpcoming ? "klik-badge-approved" : "klik-badge-cancelled")">
                                     @item.NextDoseDate.Value.ToString("dd.MM.yyyy")
                                 </span>
                             }
                             else
                             {
-                                <span>-</span>
+                                <span class="text-muted">-</span>
                             }
                         </td>
-                        <td>@(item.VeterinarianName ?? "-")</td>
+                        <td class="small">@(item.VeterinarianName ?? "-")</td>
                         <td class="small text-muted">@(item.Notes ?? "-")</td>
                         @if (isAdminOrVet)
                         {
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <div class="d-inline-flex gap-1">
-                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm" title="Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
                                     <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
                                           onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Sil">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </form>
                                 </div>
                             </td>

@@ -1,52 +1,111 @@
 @model ClinicFormViewModel
 @{
     ViewData["Title"] = "Klinik Düzenle";
+    var clinicServices = ViewBag.ClinicServices as List<ServiceListDto> ?? [];
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-7">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="card-title mb-4">Klinik Düzenle</h2>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon"><i class="bi bi-hospital"></i></span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">Klinik Düzenle</h2>
+            <p class="small text-muted mb-0">@Model.Name</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="WorkingHours" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-clock me-1"></i>Çalışma Saatleri
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Listeye Dön</a>
+    </div>
+</div>
 
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-bold mb-3"><i class="bi bi-pencil-square text-primary me-2"></i>Klinik Bilgileri</h5>
                 <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
                     <input asp-for="Id" type="hidden" />
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
 
                     <div class="mb-3">
-                        <label asp-for="Name" class="form-label"></label>
+                        <label asp-for="Name" class="form-label small fw-semibold"></label>
                         <input asp-for="Name" class="form-control" />
-                        <span asp-validation-for="Name" class="text-danger"></span>
+                        <span asp-validation-for="Name" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Phone" class="form-label"></label>
+                        <label asp-for="Phone" class="form-label small fw-semibold"></label>
                         <input asp-for="Phone" class="form-control" />
-                        <span asp-validation-for="Phone" class="text-danger"></span>
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
+                        <label asp-for="Email" class="form-label small fw-semibold"></label>
                         <input asp-for="Email" class="form-control" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Address" class="form-label"></label>
+                        <label asp-for="Address" class="form-label small fw-semibold"></label>
                         <textarea asp-for="Address" class="form-control" rows="2"></textarea>
-                        <span asp-validation-for="Address" class="text-danger"></span>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
                     </div>
 
-                    <div class="form-check mb-4">
+                    <div class="form-check form-switch mb-4">
                         <input asp-for="IsActive" class="form-check-input" />
-                        <label asp-for="IsActive" class="form-check-label"></label>
+                        <label asp-for="IsActive" class="form-check-label small fw-medium"></label>
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Güncelle</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Güncelle</button>
                         <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="card-title fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-primary me-2"></i>Klinik Hizmetleri (@clinicServices.Count)</h5>
+                        <div class="small text-muted">Kliniğin sunduğu hizmetleri yönetin</div>
+                    </div>
+                    <a asp-controller="Services" asp-action="Create" asp-route-clinicId="@Model.Id" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Hizmet Ekle
+                    </a>
+                </div>
+
+                @if (!clinicServices.Any())
+                {
+                    <div class="alert alert-info mb-0">Bu klinikte henüz tanımlı hizmet yok.</div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var srv in clinicServices)
+                        {
+                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold small">@srv.Name</div>
+                                    <div class="text-muted" style="font-size:0.78rem;">@srv.DurationMinutes dk · @srv.Price.ToString("N0") ₺</div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="klik-badge @(srv.IsActive ? "klik-badge-completed" : "klik-badge-pending")">
+                                        @(srv.IsActive ? "Aktif" : "Pasif")
+                                    </span>
+                                    <a asp-controller="Services" asp-action="Edit" asp-route-id="@srv.Id" class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
             </div>
         </div>
     </div>

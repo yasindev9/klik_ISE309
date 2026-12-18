@@ -7,31 +7,38 @@
     string roles = ViewBag.Roles ?? string.Empty;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-9">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="card-title mb-2">MCP Sunucusu Bağlantısı</h2>
-                <p class="text-muted mb-4">
-                    Kullanıcı: <strong>@userEmail</strong> (@roles) — Geçerlilik: <strong>@expiresAt</strong>
-                </p>
+<div class="klik-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="klik-page-icon"><i class="bi bi-cpu"></i></span>
+        <div>
+            <h2 class="h4 fw-bold mb-0">MCP Sunucusu Bağlantısı</h2>
+            <p class="small text-muted mb-0">Kullanıcı: <strong>@userEmail</strong> (@roles) — Geçerlilik: <strong>@expiresAt</strong></p>
+        </div>
+    </div>
+</div>
 
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card">
+            <div class="card-body p-4">
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">MCP Endpoint (Streamable HTTP)</label>
-                    <input type="text" class="form-control font-monospace" value="@mcpEndpoint" readonly />
+                    <label class="form-label small fw-semibold">MCP Endpoint (Streamable HTTP)</label>
+                    <input type="text" class="form-control font-monospace bg-light" value="@mcpEndpoint" readonly />
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Bearer JWT Token</label>
+                    <label class="form-label small fw-semibold">Bearer JWT Token</label>
                     <div class="input-group">
-                        <textarea id="mcpTokenBox" class="form-control font-monospace small" rows="3" readonly>@token</textarea>
-                        <button type="button" class="btn btn-outline-primary" onclick="copyToken()">Kopyala</button>
+                        <textarea id="mcpTokenBox" class="form-control font-monospace small bg-light" rows="3" readonly>@token</textarea>
+                        <button type="button" class="btn btn-outline-primary" onclick="copyToken()">
+                            <i class="bi bi-clipboard me-1"></i>Kopyala
+                        </button>
                     </div>
-                    <div id="copyFeedback" class="form-text text-success"></div>
+                    <div id="copyFeedback" class="form-text text-success fw-medium"></div>
                 </div>
 
                 <div class="alert alert-info mb-3">
-                    <h6 class="alert-heading mb-2">MCP Inspector ile Test Etme Adımları</h6>
+                    <h6 class="alert-heading fw-bold mb-2"><i class="bi bi-terminal me-1"></i>MCP Inspector ile Test Etme Adımları</h6>
                     <ol class="mb-0 small">
                         <li>Uygulama çalışırken yeni bir terminalde <code>npx @@modelcontextprotocol/inspector</code> çalıştırın.</li>
                         <li>Transport Type olarak <strong>Streamable HTTP</strong> seçip URL alanına <code>@mcpEndpoint</code> yazın.</li>
@@ -41,8 +48,8 @@
                 </div>
 
                 <div class="mb-0">
-                    <label class="form-label fw-semibold">VS Code / MCP İstemcisi Örnek Ayarı (<code>mcp.json</code>)</label>
-                    <pre class="bg-light border rounded p-3 small mb-0"><code>{
+                    <label class="form-label small fw-semibold">VS Code / MCP İstemcisi Örnek Ayarı (<code>mcp.json</code>)</label>
+                    <pre class="bg-light border rounded-3 p-3 small mb-0"><code>{
   "servers": {
     "klik-vet": {
       "type": "http",
@@ -64,7 +71,7 @@
         async function copyToken() {
             const box = document.getElementById('mcpTokenBox');
             await navigator.clipboard.writeText(box.value);
-            document.getElementById('copyFeedback').textContent = 'Token panoya kopyalandı.';
+            document.getElementById('copyFeedback').innerHTML = '<i class="bi bi-check2-circle me-1"></i>Token panoya kopyalandı.';
         }
     </script>
 }
